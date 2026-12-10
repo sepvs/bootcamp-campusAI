@@ -11,8 +11,8 @@ export function viewLogin(params) {
   $app.innerHTML = `<div class="auth-box card">
     <h2>Iniciar sesión</h2>
     <form id="f" novalidate>
-      <div class="field"><label>Correo</label><input type="email" name="email" required autocomplete="email"></div>
-      <div class="field"><label>Contraseña</label><input type="password" name="password" required autocomplete="current-password"></div>
+      <div class="field"><label for="login-email">Correo</label><input id="login-email" type="email" name="email" required autocomplete="email"></div>
+      <div class="field"><label for="login-password">Contraseña</label><input id="login-password" type="password" name="password" required autocomplete="current-password"></div>
       <button class="btn block">Entrar</button>
     </form>
     <p class="small muted">¿No tienes cuenta? <a href="#/registro">Regístrate</a></p>
@@ -36,9 +36,9 @@ export function viewRegister() {
   $app.innerHTML = `<div class="auth-box card">
     <h2>Crea tu cuenta</h2>
     <form id="f" novalidate>
-      <div class="field"><label>Nombre completo</label><input type="text" name="name" required autocomplete="name"></div>
-      <div class="field"><label>Correo</label><input type="email" name="email" required autocomplete="email"></div>
-      <div class="field"><label>Contraseña <span class="hint">(mínimo 8 caracteres)</span></label><input type="password" name="password" required autocomplete="new-password"></div>
+      <div class="field"><label for="register-name">Nombre completo</label><input id="register-name" type="text" name="name" required autocomplete="name"></div>
+      <div class="field"><label for="register-email">Correo</label><input id="register-email" type="email" name="email" required autocomplete="email"></div>
+      <div class="field"><label for="register-password">Contraseña <span class="hint">(mínimo 8 caracteres)</span></label><input id="register-password" type="password" name="password" required autocomplete="new-password"></div>
       <button class="btn block">Crear cuenta</button>
     </form>
     <p class="small muted">¿Ya tienes cuenta? <a href="#/login">Inicia sesión</a></p></div>`;
@@ -56,10 +56,10 @@ export function viewProfile() {
     <div class="row"><span class="avatar" style="width:48px;height:48px">${esc(initials(session.user.name))}</span><div><h2 style="margin:0">${esc(session.user.name)}</h2>
       <div class="muted small">${esc(session.user.email)} · ${ROLE_LABEL[session.user.role]}</div></div></div>
     <form id="f" style="margin-top:20px" novalidate>
-      <div class="field"><label>Nombre</label><input type="text" name="name" value="${esc(session.user.name)}"></div>
+      <div class="field"><label for="profile-name">Nombre</label><input id="profile-name" type="text" name="name" value="${esc(session.user.name)}"></div>
       <h3 style="margin-top:20px">Cambiar contraseña <span class="hint small muted">(opcional)</span></h3>
-      <div class="field"><label>Contraseña actual</label><input type="password" name="current_password" autocomplete="current-password"></div>
-      <div class="field"><label>Nueva contraseña</label><input type="password" name="new_password" autocomplete="new-password"></div>
+      <div class="field"><label for="profile-current-password">Contraseña actual</label><input id="profile-current-password" type="password" name="current_password" autocomplete="current-password"></div>
+      <div class="field"><label for="profile-new-password">Nueva contraseña</label><input id="profile-new-password" type="password" name="new_password" autocomplete="new-password"></div>
       <button class="btn">Guardar cambios</button>
     </form></div>`;
   qs('#f').onsubmit = async (e) => {

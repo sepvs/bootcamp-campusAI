@@ -81,19 +81,23 @@ export async function viewLearn(courseId, lessonId) {
   if (nl) nl.onclick = () => toast('Completa el módulo anterior para desbloquear la siguiente lección', 'error');
 
   // Decide con el temario fresco del servidor: al terminar un módulo, el siguiente se desbloquea.
-  const goNext = async (finished) => {
+  // `from` es la pantalla donde se pidió avanzar: si ya se pasó a otra, no se hace nada.
+  const goNext = async (finished, from) => {
+    if (location.hash !== from) return;
     if (finished) { viewLearn(courseId, L.id); return; }
     const fresh = await api('GET', `/api/courses/${courseId}`);
+    if (location.hash !== from) return;
     const n = nextLesson(fresh.modules, L.id);
     if (n && !n.locked) location.hash = `#/aprender/${courseId}/${n.id}`; else viewLearn(courseId, L.id);
   };
 
   const cb = qs('#complete');
   if (cb) cb.onclick = async () => {
+    const clickedAt = location.hash;
     try {
       const r = await api('POST', `/api/lessons/${L.id}/complete`);
       toast(r.progress.finished ? '¡Completaste todo el contenido!' : 'Lección completada');
-      await goNext(r.progress.finished);
+      await goNext(r.progress.finished, clickedAt);
     } catch (err) { toast(err.message, 'error'); }
   };
 
@@ -102,6 +106,7 @@ export async function viewLearn(courseId, lessonId) {
     e.preventDefault();
     const answers = ld.questions.map((_, i) => { const c = qs(`input[name=q${i}]:checked`, quiz); return c ? Number(c.value) : null; });
     if (answers.some((a) => a === null)) { toast('Responde todas las preguntas', 'error'); return; }
+    const submittedAt = location.hash;
     try {
       const r = await api('POST', `/api/lessons/${L.id}/quiz`, { answers });
       r.results.forEach((res, i) => {
@@ -120,7 +125,7 @@ export async function viewLearn(courseId, lessonId) {
       qs('#quiz-submit').textContent = 'Reintentar';
       if (r.passed) {
         toast(r.progress.finished ? '¡Completaste todo el contenido!' : '¡Quiz aprobado!');
-        setTimeout(() => goNext(r.progress.finished).catch((e) => toast(e.message, 'error')), 1800);
+        setTimeout(() => goNext(r.progress.finished, submittedAt).catch((e) => toast(e.message, 'error')), 1800);
       }
     } catch (err) { toast(err.message, 'error'); }
   };

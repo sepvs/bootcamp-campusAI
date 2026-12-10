@@ -16,7 +16,7 @@ export async function viewAdmin() {
     <div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Registro</th><th>Inscripciones</th><th>Certificados</th><th>Rol</th></tr></thead>
     <tbody>${users.map((u) => `<tr><td><b>${esc(u.name)}</b><div class="small muted">${esc(u.email)}</div></td><td class="small">${fmtDate(u.created_at)}</td>
       <td>${u.enrollments}</td><td>${u.certificates}</td>
-      <td><select data-uid="${u.id}" style="width:auto" ${u.id === session.user.id ? 'disabled' : ''}>${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
+      <td><select data-uid="${u.id}" aria-label="Rol de ${esc(u.name)}" style="width:auto" ${u.id === session.user.id ? 'disabled' : ''}>${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
   qsa('[data-uid]').forEach((s) => (s.onchange = async () => {
     try { await api('PUT', `/api/admin/users/${s.dataset.uid}`, { role: s.value }); toast('Rol actualizado'); } catch (err) { toast(err.message, 'error'); viewAdmin(); }
   }));

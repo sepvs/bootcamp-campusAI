@@ -16,6 +16,10 @@
     "test:integration": "node --disable-warning=ExperimentalWarning --test \"tests/integration/**/*.test.js\"",
     "test:arch": "node --disable-warning=ExperimentalWarning --test \"tests/architecture/**/*.test.js\"",
     "test:e2e": "node --disable-warning=ExperimentalWarning --test \"tests/e2e/**/*.test.js\"",
-    "db:reset": "node scripts/reset-db.js"
+    "db:reset": "node scripts/reset-db.js",
+    "test:ui": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }

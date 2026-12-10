@@ -5,13 +5,13 @@ import { esc } from '../core/html.js';
 import { requireLogin, session } from '../core/session.js';
 
 export function courseFormBody(c = {}) {
-  return `<div class="field"><label>Título</label><input type="text" name="title" value="${esc(c.title)}" required></div>
-    <div class="field"><label>Subtítulo</label><input type="text" name="subtitle" value="${esc(c.subtitle)}"></div>
-    <div class="field"><label>Descripción <span class="hint">(admite **negrita**, listas con "-", títulos con "#")</span></label><textarea name="description" rows="8">${esc(c.description)}</textarea></div>
+  return `<div class="field"><label for="course-title">Título</label><input id="course-title" type="text" name="title" value="${esc(c.title)}" required></div>
+    <div class="field"><label for="course-subtitle">Subtítulo</label><input id="course-subtitle" type="text" name="subtitle" value="${esc(c.subtitle)}"></div>
+    <div class="field"><label for="course-description">Descripción <span class="hint">(admite **negrita**, listas con "-", títulos con "#")</span></label><textarea id="course-description" name="description" rows="8">${esc(c.description)}</textarea></div>
     <div class="grid-2">
-      <div class="field"><label>Categoría</label><input type="text" name="category" value="${esc(c.category || 'Inteligencia Artificial')}"></div>
-      <div class="field"><label>Nivel</label><select name="level">${['Principiante', 'Intermedio', 'Avanzado'].map((l) => `<option ${c.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      <div class="field"><label>Color</label><input type="color" name="color" value="${esc(c.color || '#4f46e5')}" style="height:42px;width:100%"></div>
+      <div class="field"><label for="course-category">Categoría</label><input id="course-category" type="text" name="category" value="${esc(c.category || 'Inteligencia Artificial')}"></div>
+      <div class="field"><label for="course-level">Nivel</label><select id="course-level" name="level">${['Principiante', 'Intermedio', 'Avanzado'].map((l) => `<option ${c.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label for="course-color">Color</label><input id="course-color" type="color" name="color" value="${esc(c.color || '#4f46e5')}" style="height:42px;width:100%"></div>
       <div class="field"><label>&nbsp;</label><label class="checkbox"><input type="checkbox" name="published" ${c.published ? 'checked' : ''}> Publicado en el catálogo</label></div>
     </div>`;
 }

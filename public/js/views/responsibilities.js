@@ -40,7 +40,7 @@ export async function viewResponsibilities(courseId) {
     ${header}
     <div class="stack" style="margin-top:20px">
       ${d.items.length ? d.items.map((r, i) => `
-      <div class="resp-card ${d.unlocked ? r.status || '' : 'locked'}" data-id="${r.id}">
+      <article class="resp-card ${d.unlocked ? r.status || '' : 'locked'}" data-id="${r.id}">
         <div class="row" style="align-items:flex-start"><span class="resp-num">${i + 1}</span>
           <div style="flex:1"><h3 style="margin:0">${esc(r.title)}</h3><div class="small muted">${icon('calendar', 13)} Fecha límite sugerida: ${dueDate(r.due_days)}</div></div>
           ${d.unlocked ? statusBadge(r.status) : `<span class="badge gray">${icon('lock', 12)} Bloqueada</span>`}</div>
@@ -52,13 +52,13 @@ export async function viewResponsibilities(courseId) {
           ${r.link ? `<div class="small" style="margin-top:6px">${icon('link', 13)} <a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>` : ''}</details>` : ''}
         ${d.unlocked && r.status !== 'approved' ? `
           <form class="submit-form" style="margin-top:14px" novalidate>
-            <div class="field"><label>${r.submission_id ? 'Actualizar entrega' : 'Tu entrega'} <span class="hint">(describe lo que hiciste, mín. 20 caracteres)</span></label>
-              <textarea name="content" required>${r.submission_id ? esc(r.content) : ''}</textarea></div>
-            <div class="field"><label>Enlace <span class="hint">(repositorio, documento, presentación… opcional)</span></label>
-              <input type="url" name="link" placeholder="https://" value="${esc(r.link || '')}"></div>
+            <div class="field"><label for="submission-content-${r.id}">${r.submission_id ? 'Actualizar entrega' : 'Tu entrega'} <span class="hint">(describe lo que hiciste, mín. 20 caracteres)</span></label>
+              <textarea id="submission-content-${r.id}" name="content" required>${r.submission_id ? esc(r.content) : ''}</textarea></div>
+            <div class="field"><label for="submission-link-${r.id}">Enlace <span class="hint">(repositorio, documento, presentación… opcional)</span></label>
+              <input id="submission-link-${r.id}" type="url" name="link" placeholder="https://" value="${esc(r.link || '')}"></div>
             <button class="btn">${r.submission_id ? 'Reenviar para revisión' : 'Enviar entrega'}</button>
           </form>` : ''}
-      </div>`).join('') : '<div class="empty">Este curso no tiene responsabilidades definidas.</div>'}
+      </article>`).join('') : '<div class="empty">Este curso no tiene responsabilidades definidas.</div>'}
     </div>`;
 
   qsa('.submit-form').forEach((f) => (f.onsubmit = async (e) => {

@@ -12,9 +12,12 @@ Lee este archivo completo antes de tocar código. Si una instrucción de aquí c
 | `npm test` | Suite completa (unit + integración + arquitectura + e2e). Tarda unos 3 s |
 | `npm run test:unit` / `test:integration` / `test:arch` / `test:e2e` | Un subconjunto |
 | `node --test tests/integration/learning.test.js` | Un archivo (agrega `--disable-warning=ExperimentalWarning`) |
+| `npm run test:ui` | Pruebas de interfaz con Playwright (`tests/ui/`). No forman parte de `npm test` ni de `npm start` |
 | `npm run db:reset` | Borra `data/lms.db`; al arrancar se recrea con datos demo |
 
-Requisitos: Node.js ≥ 22.13. **Cero dependencias npm**: `node:sqlite`, `node:http`, `node:test`. No agregues dependencias sin que la tarea lo pida explícitamente.
+Requisitos: Node.js ≥ 22.13. **La aplicación no tiene dependencias npm**: `node:sqlite`, `node:http`, `node:test`. La única `devDependency` es `@playwright/test`, para las pruebas de interfaz. No agregues dependencias sin que la tarea lo pida explícitamente.
+
+Para correr las pruebas de interfaz, una sola vez: `npm install` y `npx playwright install chromium`. El servidor de prueba arranca solo en el puerto 3100 con `data/e2e.db`, que se recrea en cada corrida.
 
 Usuarios demo (contraseñas en `src/database/seed/index.js`): `estudiante@campusia.local`, `instructor@campusia.local`, `admin@campusia.local`.
 
@@ -45,7 +48,7 @@ src/
     helpers.js           Funciones puras (opcional)
 public/                  Frontend SPA sin build (ES modules)
   js/main.js             Rutas del frontend (hash router) y arranque
-  js/core/               api.js, dom.js, html.js (esc), icons.js, markdown.js, format.js, session.js
+  js/core/               api.js, dom.js, html.js (esc), icons.js, markdown.js, format.js, session.js, progression.js
   js/views/              Una vista por archivo
 tests/
   unit/                  Funciones puras y servicios con repos falsos
@@ -53,6 +56,8 @@ tests/
   architecture/          Hacen cumplir las reglas de este archivo
   e2e/                   Flujo completo de negocio vía HTTP
   helpers/               test-app.js (app aislada), test-client.js, factories.js
+  ui/*.spec.js           Pruebas de interfaz en navegador (Playwright)
+playwright.config.js     Configuración de las pruebas de interfaz
 docs/                    ARQUITECTURA.md y enunciados de tareas
 ```
 
@@ -104,6 +109,7 @@ Para **cada** cambio de comportamiento (bug, feature o cambio de regla):
 Dónde va cada test:
 - Regla de negocio pura o validación: `tests/unit/` (ver `progress-and-certificates.test.js`, que usa repos falsos).
 - Endpoint o regla con permisos: `tests/integration/<dominio>.test.js`. Usa `startTestApp()`, `app.loginAs('student')` y las factories (`createUser`, `createCourse`, `enroll`, `completeContent`, `question`).
+- Comportamiento de la interfaz: `tests/ui/<flujo>.spec.js`, siguiendo la skill `e2e-playwright`. Si cambias `public/`, corre también `npm run test:ui`.
 - Bug corregido: un test de regresión **nombrado según el comportamiento**, no según el ticket (`'el estudiante no recibe…'`, no `'bug 123'`).
 
 Matriz mínima para cada endpoint nuevo: camino feliz, sin sesión (401), rol incorrecto (403), recurso ajeno (403), inexistente (404), id inválido (400) y validaciones de entrada (400).
@@ -167,3 +173,5 @@ Si un cambio de **regla de producto** contradice un test existente, el test docu
 - **`npm start` no levanta:** algún test falla. Corre `npm test` y lee el primer `✖`.
 - **"Ruta duplicada" al arrancar:** registraste dos veces el mismo método y patrón.
 - **El puerto 3000 está ocupado:** usa `PORT=3001 npm start`.
+- **`npm run test:ui` dice que falta Playwright o el navegador:** corre `npm install` y `npx playwright install chromium`.
+- **`npm run test:ui` dice que el puerto 3100 está en uso:** cierra el proceso que lo ocupa. No se reutiliza un servidor ya levantado.

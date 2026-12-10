@@ -13,7 +13,13 @@ node -v            # necesitas 22.13 o superior
 npm start          # corre TODOS los tests y, si pasan, levanta http://localhost:3000
 ```
 
-No hay `npm install`: el proyecto no tiene dependencias externas.
+Para usar la app y correr `npm test` no hace falta `npm install`: no tiene dependencias externas. Solo las pruebas de interfaz usan una (`@playwright/test`):
+
+```bash
+npm install
+npx playwright install chromium    # una sola vez
+npm run test:ui
+```
 
 | Rol | Correo | Contraseña |
 |---|---|---|
@@ -34,8 +40,9 @@ Luego lee, en este orden:
 ### Comandos útiles
 | Comando | Para qué |
 |---|---|
-| `npm test` | Suite completa (unos 170 tests, unos 3 s) |
+| `npm test` | Suite completa (unos 250 tests) |
 | `npm run test:unit` · `test:integration` · `test:arch` · `test:e2e` | Por tipo |
+| `npm run test:ui` | Pruebas de interfaz en navegador, con base de datos propia |
 | `npm run db:reset` | Vuelve a los datos demo |
 
 ---

@@ -13,8 +13,8 @@ export function toast(msg, type = '') {
 }
 export function modal({ title, body, submitLabel = 'Guardar', onSubmit, wide = false }) {
   const root = document.getElementById('modal-root');
-  root.innerHTML = `<div class="modal-backdrop"><form class="modal" ${wide ? 'style="max-width:920px"' : ''} novalidate>
-    <header><h3>${esc(title)}</h3><button type="button" class="icon-btn" data-close aria-label="Cerrar">${icon('x', 18)}</button></header>
+  root.innerHTML = `<div class="modal-backdrop"><form class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" ${wide ? 'style="max-width:920px"' : ''} novalidate>
+    <header><h3 id="modal-title">${esc(title)}</h3><button type="button" class="icon-btn" data-close aria-label="Cerrar">${icon('x', 18)}</button></header>
     <div class="modal-body">${body}</div>
     <footer><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn" type="submit">${esc(submitLabel)}</button></footer>
   </form></div>`;

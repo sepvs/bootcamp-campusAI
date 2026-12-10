@@ -29,5 +29,23 @@ export function modal({ title, body, submitLabel = 'Guardar', onSubmit, wide = f
   };
   return form;
 }
+function downloadCsv(filename, content) {
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
+  const link = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url));
+}
+/** `build` consulta los datos y devuelve { filename, content }; si falla se muestra el error. */
+export function bindCsvExport(button, build) {
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const { filename, content } = await build();
+      downloadCsv(filename, content);
+    } catch (err) { toast(err.message, 'error'); } finally { button.disabled = false; }
+  };
+}
 export function confirmDialog(message) { return Promise.resolve(window.confirm(message)); }
 export const formData = (form) => Object.fromEntries(new FormData(form).entries());

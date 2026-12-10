@@ -48,7 +48,7 @@ src/
     helpers.js           Funciones puras (opcional)
 public/                  Frontend SPA sin build (ES modules)
   js/main.js             Rutas del frontend (hash router) y arranque
-  js/core/               api.js, dom.js, html.js (esc), icons.js, markdown.js, format.js, session.js, progression.js
+  js/core/               api.js, dom.js, html.js (esc), icons.js, markdown.js, format.js, session.js, progression.js, rating.js, csv.js
   js/views/              Una vista por archivo
 tests/
   unit/                  Funciones puras y servicios con repos falsos

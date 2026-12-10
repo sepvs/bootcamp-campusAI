@@ -1,6 +1,7 @@
 // Vista: viewCourseEditor
 import { api } from '../core/api.js';
-import { $app, confirmDialog, formData, modal, qs, qsa, toast } from '../core/dom.js';
+import { courseProgressCsv, csvFilename } from '../core/csv.js';
+import { $app, bindCsvExport, confirmDialog, formData, modal, qs, qsa, toast } from '../core/dom.js';
 import { TYPE_ICON, TYPE_LABEL, fmtDate, progressBar } from '../core/format.js';
 import { esc } from '../core/html.js';
 import { md } from '../core/markdown.js';
@@ -89,7 +90,8 @@ export async function viewCourseEditor(id, tab = 'info') {
         ${r.deliverable ? `<div class="deliverable"><b>${icon('package', 14)} Entregable:</b> ${esc(r.deliverable)}</div>` : ''}</div>`).join('') || '<div class="empty">Sin responsabilidades: el certificado se emitirá al completar el contenido.</div>'}</div>`;
   } else if (tab === 'estudiantes') {
     const students = await api('GET', `/api/instructor/courses/${id}/students`);
-    body = `<div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Inscripción</th><th>Progreso</th><th>Responsabilidades</th><th>Certificado</th></tr></thead>
+    body = `<div class="row" style="margin-bottom:14px"><span class="spacer"></span><button class="btn secondary" id="export-csv">${icon('download')} Exportar CSV</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Inscripción</th><th>Progreso</th><th>Responsabilidades</th><th>Certificado</th></tr></thead>
       <tbody>${students.map((s) => `<tr><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.email)}</div></td><td class="small">${fmtDate(s.enrolled_at)}</td>
         <td style="min-width:160px">${progressBar(s.progress.percent)}<span class="small muted">${s.progress.done}/${s.progress.total} lecciones</span></td>
         <td>${s.responsibilityStats.total ? `<span class="badge ${s.responsibilityStats.approved === s.responsibilityStats.total ? 'ok' : ''}">${s.responsibilityStats.approved}/${s.responsibilityStats.total} aprobadas</span>
@@ -130,6 +132,12 @@ export async function viewCourseEditor(id, tab = 'info') {
         qsa('[data-lmove]', row).forEach((b) => (b.onclick = act(() => api('POST', `/api/lessons/${lid}/move`, { dir: Number(b.dataset.lmove) }))));
       });
     });
+  }
+  if (tab === 'estudiantes') {
+    bindCsvExport(qs('#export-csv'), async () => ({
+      filename: csvFilename(c.title),
+      content: courseProgressCsv(await api('GET', `/api/instructor/courses/${id}/students`)),
+    }));
   }
   if (tab === 'responsabilidades') {
     qs('#add-resp').onclick = () => modal({ title: 'Nueva responsabilidad', body: respFormBody(), wide: true,

@@ -70,4 +70,19 @@ describe('content (editor del instructor)', () => {
     assert.equal((await other.put(`/api/modules/${moduleId}`, { title: 'x' })).status, 403);
     assert.equal((await other.delete(`/api/lessons/${lessonIds[0]}`)).status, 403);
   });
+
+  for (const target of ['la lección', 'el módulo']) {
+    it(`al eliminar ${target} pendiente, quien queda con el 100% recibe su certificado`, async () => {
+      const { courseId, lessonIds } = await createCourse(instructor, { lessons: 1 });
+      const { id: moduleId } = (await instructor.post(`/api/courses/${courseId}/modules`, { title: 'Extra' })).body;
+      const { id: extraId } = (await instructor.post(`/api/modules/${moduleId}/lessons`, { title: 'Pendiente', type: 'reading' })).body;
+      const student = await createUser(app);
+      await student.post(`/api/courses/${courseId}/enroll`);
+      await student.post(`/api/lessons/${lessonIds[0]}/complete`);
+      await instructor.delete(target === 'la lección' ? `/api/lessons/${extraId}` : `/api/modules/${moduleId}`);
+      assert.ok((await student.get(`/api/courses/${courseId}`)).body.certificate?.code);
+      const [row] = (await instructor.get(`/api/instructor/courses/${courseId}/students`)).body;
+      assert.ok(row.completed_at);
+    });
+  }
 });

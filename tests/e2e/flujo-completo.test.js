@@ -4,6 +4,7 @@
  * instructor revisa → certificado público verificable.
  */
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { SUBMISSION } from '../helpers/factories.js';
 import { startTestApp } from '../helpers/test-app.js';
@@ -60,5 +61,16 @@ describe('flujo completo de la Ruta de IA', () => {
     const res = await fetch(`${app.baseUrl}/cualquier/ruta`);
     assert.equal(res.status, 200);
     assert.match(await res.text(), /id="app"/);
+  });
+
+  it('una URL mal formada recibe un 400 y el servidor sigue atendiendo', async () => {
+    const { port } = new URL(app.baseUrl);
+    const status = await new Promise((resolve, reject) => {
+      const req = http.get({ host: 'localhost', port, path: '//' }, (res) => { res.resume(); resolve(res.statusCode); });
+      req.on('error', reject);
+      req.setTimeout(1000, () => req.destroy(new Error('el servidor no respondió')));
+    });
+    assert.equal(status, 400);
+    assert.equal((await app.client().get('/api/categories')).status, 200);
   });
 });

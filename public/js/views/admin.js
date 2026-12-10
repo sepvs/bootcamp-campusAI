@@ -12,7 +12,7 @@ export async function viewAdmin() {
   const kpi = (v, l) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   $app.innerHTML = `<h1>Administración</h1>
     <div class="kpis">${kpi(stats.users, 'Usuarios')}${kpi(stats.courses, 'Cursos')}${kpi(stats.enrollments, 'Inscripciones')}
-      ${kpi(stats.completions, 'Contenidos completados')}${kpi(stats.session.pendingReviews, 'Entregas por revisar')}${kpi(stats.certificates, 'Certificados')}</div>
+      ${kpi(stats.completions, 'Contenidos completados')}${kpi(stats.pendingReviews, 'Entregas por revisar')}${kpi(stats.certificates, 'Certificados')}</div>
     <div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Registro</th><th>Inscripciones</th><th>Certificados</th><th>Rol</th></tr></thead>
     <tbody>${users.map((u) => `<tr><td><b>${esc(u.name)}</b><div class="small muted">${esc(u.email)}</div></td><td class="small">${fmtDate(u.created_at)}</td>
       <td>${u.enrollments}</td><td>${u.certificates}</td>

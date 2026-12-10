@@ -156,6 +156,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-sof
 .resp-card.pending { border-left: 5px solid var(--primary); }
 .resp-card.changes_requested { border-left: 5px solid var(--warn); }
 .resp-card.locked { opacity: .65; }
+.resp-card a { overflow-wrap: anywhere; }
 .resp-num { width: 36px; height: 36px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-dark); display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
 .deliverable { background: var(--bg); border: 1px dashed #cbd5e1; border-radius: 8px; padding: 10px 14px; font-size: .92rem; margin: 12px 0; }
 .feedback { background: var(--warn-soft); border-radius: 8px; padding: 10px 14px; font-size: .92rem; margin: 12px 0; }
@@ -224,6 +225,9 @@ th { background: var(--bg); font-size: .8rem; text-transform: uppercase; letter-
   .course-layout, .learn { grid-template-columns: 1fr; }
   .outline, .sticky { position: static; max-height: none; }
   .search { display: none; }
+  .topbar-inner { flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+  .nav { flex-wrap: wrap; justify-content: flex-end; }
+  .editor-module > header, .editor-lesson { flex-wrap: wrap; }
   .lesson-content { padding: 22px; }
   .grid-2 { grid-template-columns: 1fr; }
   .hero { padding: 32px 22px; } .hero h1 { font-size: 1.7rem; }

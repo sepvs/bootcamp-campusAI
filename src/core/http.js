@@ -68,7 +68,8 @@ function serveStatic(res, publicDir, pathname) {
  */
 export function createRequestHandler({ router, resolveUser, publicDir, logger }) {
   return async (req, res) => {
-    const url = new URL(req.url, 'http://localhost');
+    let url;
+    try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end(); }
     if (!url.pathname.startsWith('/api/')) return serveStatic(res, publicDir, url.pathname);
 
     try {

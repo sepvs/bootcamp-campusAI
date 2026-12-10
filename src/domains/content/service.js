@@ -6,11 +6,19 @@ import { parseLessonInput, parseModuleInput, parseQuestions } from './schemas.js
 export class ContentService {
   /**
    * @param {import('./repository.js').ContentRepository} repository
-   * @param {import('../courses/service.js').CourseService} courseService
+   * @param {{courseService: import('../courses/service.js').CourseService,
+   *          certificateService: import('../certificates/service.js').CertificateService}} deps
    */
-  constructor(repository, courseService) {
+  constructor(repository, { courseService, certificateService }) {
     this.repo = repository;
     this.courses = courseService;
+    this.certificates = certificateService;
+  }
+
+  /** Al quitar contenido, algunos estudiantes pueden quedar con el 100 %. */
+  #afterRemoval(courseId) {
+    this.repo.markFinishedEnrollments(courseId);
+    this.certificates.issueForAllEligible(courseId);
   }
 
   #managedCourse(actor, courseId) {
@@ -50,7 +58,9 @@ export class ContentService {
   }
 
   deleteModule(actor, moduleId) {
-    this.repo.deleteModule(this.#managedModule(actor, moduleId).id);
+    const mod = this.#managedModule(actor, moduleId);
+    this.repo.deleteModule(mod.id);
+    this.#afterRemoval(mod.course_id);
   }
 
   moveModule(actor, moduleId, dir) {
@@ -72,7 +82,9 @@ export class ContentService {
   }
 
   deleteLesson(actor, lessonId) {
-    this.repo.deleteLesson(this.#managedLesson(actor, lessonId).id);
+    const lesson = this.#managedLesson(actor, lessonId);
+    this.repo.deleteLesson(lesson.id);
+    this.#afterRemoval(lesson.course_id);
   }
 
   moveLesson(actor, lessonId, dir) {

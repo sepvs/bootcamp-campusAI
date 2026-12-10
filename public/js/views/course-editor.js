@@ -8,22 +8,28 @@ import { requireLogin } from '../core/session.js';
 import { courseFormBody, courseFormValues } from './teach.js';
 import { icon } from '../core/icons.js';
 
+// Numera las preguntas del editor para que sus ids no se repitan.
+let questionSeq = 0;
+
 export function lessonEditor(lesson, onSave) {
   const l = lesson || { type: 'reading', duration_min: 10, questions: [] };
-  const qHtml = (q = { options: ['', '', '', ''], correct_index: 0 }, i = 0) => `
+  const qHtml = (q = { options: ['', '', '', ''], correct_index: 0 }) => {
+    const n = ++questionSeq;
+    return `
     <div class="q-editor"><div class="row"><b>Pregunta</b><span class="spacer"></span><button type="button" class="btn danger sm" data-rmq>Quitar</button></div>
       <div class="field"><input type="text" data-k="question" value="${esc(q.question)}" placeholder="Escribe la pregunta"></div>
-      <div class="field"><label>Opciones <span class="hint">(una por línea)</span></label><textarea data-k="options" rows="4">${esc((q.options || []).join('\n'))}</textarea></div>
-      <div class="grid-2"><div class="field"><label>N.º de la opción correcta</label><input type="number" min="1" data-k="correct" value="${(q.correct_index ?? 0) + 1}"></div>
-      <div class="field"><label>Explicación</label><input type="text" data-k="explanation" value="${esc(q.explanation)}"></div></div></div>`;
+      <div class="field"><label for="q-options-${n}">Opciones <span class="hint">(una por línea)</span></label><textarea id="q-options-${n}" data-k="options" rows="4">${esc((q.options || []).join('\n'))}</textarea></div>
+      <div class="grid-2"><div class="field"><label for="q-correct-${n}">N.º de la opción correcta</label><input id="q-correct-${n}" type="number" min="1" data-k="correct" value="${(q.correct_index ?? 0) + 1}"></div>
+      <div class="field"><label for="q-explanation-${n}">Explicación</label><input id="q-explanation-${n}" type="text" data-k="explanation" value="${esc(q.explanation)}"></div></div></div>`;
+  };
   const form = modal({
     title: lesson ? 'Editar lección' : 'Nueva lección', wide: true, submitLabel: 'Guardar lección',
     body: `<div class="grid-2">
-        <div class="field"><label>Título</label><input type="text" name="title" value="${esc(l.title)}" required></div>
-        <div class="grid-2"><div class="field"><label>Tipo</label><select name="type">${Object.entries(TYPE_LABEL).map(([k, v]) => `<option value="${k}" ${l.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-        <div class="field"><label>Duración (min)</label><input type="number" name="duration_min" min="1" value="${l.duration_min}"></div></div></div>
-      <div class="field" data-show="video"><label>URL del video <span class="hint">(YouTube, Vimeo o .mp4)</span></label><input type="url" name="video_url" value="${esc(l.video_url)}" placeholder="https://"></div>
-      <div class="field"><label>Contenido <span class="hint">(markdown simple: # título, **negrita**, - listas, \`\`\` código)</span></label><textarea name="content" rows="10">${esc(l.content)}</textarea></div>
+        <div class="field"><label for="lesson-title">Título</label><input id="lesson-title" type="text" name="title" value="${esc(l.title)}" required></div>
+        <div class="grid-2"><div class="field"><label for="lesson-type">Tipo</label><select id="lesson-type" name="type">${Object.entries(TYPE_LABEL).map(([k, v]) => `<option value="${k}" ${l.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+        <div class="field"><label for="lesson-duration">Duración (min)</label><input id="lesson-duration" type="number" name="duration_min" min="1" value="${l.duration_min}"></div></div></div>
+      <div class="field" data-show="video"><label for="lesson-video-url">URL del video <span class="hint">(YouTube, Vimeo o .mp4)</span></label><input id="lesson-video-url" type="url" name="video_url" value="${esc(l.video_url)}" placeholder="https://"></div>
+      <div class="field"><label for="lesson-content">Contenido <span class="hint">(markdown simple: # título, **negrita**, - listas, \`\`\` código)</span></label><textarea id="lesson-content" name="content" rows="10">${esc(l.content)}</textarea></div>
       <div data-show="quiz"><h3>Preguntas del quiz</h3><div id="qs">${(l.questions || []).map(qHtml).join('')}</div>
         <button type="button" class="btn secondary sm" id="add-q">+ Agregar pregunta</button></div>`,
     onSubmit: async (f) => {
@@ -44,10 +50,10 @@ export function lessonEditor(lesson, onSave) {
   bindRm(); sync();
 }
 export function respFormBody(r = {}) {
-  return `<div class="field"><label>Título</label><input type="text" name="title" value="${esc(r.title)}" required></div>
-    <div class="field"><label>Descripción y criterios de aprobación <span class="hint">(markdown simple)</span></label><textarea name="description" rows="8">${esc(r.description)}</textarea></div>
-    <div class="field"><label>Entregable esperado</label><textarea name="deliverable" rows="3">${esc(r.deliverable)}</textarea></div>
-    <div class="field"><label>Plazo sugerido (días después de terminar el contenido)</label><input type="number" name="due_days" min="1" value="${r.due_days ?? 14}"></div>`;
+  return `<div class="field"><label for="resp-title">Título</label><input id="resp-title" type="text" name="title" value="${esc(r.title)}" required></div>
+    <div class="field"><label for="resp-description">Descripción y criterios de aprobación <span class="hint">(markdown simple)</span></label><textarea id="resp-description" name="description" rows="8">${esc(r.description)}</textarea></div>
+    <div class="field"><label for="resp-deliverable">Entregable esperado</label><textarea id="resp-deliverable" name="deliverable" rows="3">${esc(r.deliverable)}</textarea></div>
+    <div class="field"><label for="resp-due-days">Plazo sugerido (días después de terminar el contenido)</label><input id="resp-due-days" type="number" name="due_days" min="1" value="${r.due_days ?? 14}"></div>`;
 }
 export async function viewCourseEditor(id, tab = 'info') {
   if (!requireLogin()) return;
@@ -108,11 +114,11 @@ export async function viewCourseEditor(id, tab = 'info') {
     };
   }
   if (tab === 'contenido') {
-    qs('#add-module').onclick = () => modal({ title: 'Nuevo módulo', body: '<div class="field"><label>Título</label><input type="text" name="title" required></div>',
+    qs('#add-module').onclick = () => modal({ title: 'Nuevo módulo', body: '<div class="field"><label for="module-title">Título</label><input id="module-title" type="text" name="title" required></div>',
       onSubmit: async (f) => { await api('POST', `/api/courses/${id}/modules`, formData(f)); toast('Módulo creado'); reload(); } });
     qsa('.editor-module').forEach((box) => {
       const mid = box.dataset.mid; const mod = d.modules.find((m) => String(m.id) === mid);
-      qs('[data-medit]', box).onclick = () => modal({ title: 'Renombrar módulo', body: `<div class="field"><label>Título</label><input type="text" name="title" value="${esc(mod.title)}" required></div>`,
+      qs('[data-medit]', box).onclick = () => modal({ title: 'Renombrar módulo', body: `<div class="field"><label for="module-title">Título</label><input id="module-title" type="text" name="title" value="${esc(mod.title)}" required></div>`,
         onSubmit: async (f) => { await api('PUT', `/api/modules/${mid}`, formData(f)); reload(); } });
       qs('[data-mdel]', box).onclick = async () => { if (await confirmDialog(`¿Eliminar el módulo "${mod.title}" y todas sus lecciones?`)) act(() => api('DELETE', `/api/modules/${mid}`), 'Módulo eliminado')(); };
       qsa('[data-mmove]', box).forEach((b) => (b.onclick = act(() => api('POST', `/api/modules/${mid}/move`, { dir: Number(b.dataset.mmove) }))));

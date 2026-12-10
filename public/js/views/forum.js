@@ -14,8 +14,8 @@ export async function viewForum(courseId) {
     ${p.canDelete ? `<button class="linkish small" data-del="${p.id}" style="color:var(--err)">Eliminar</button>` : ''}`;
   $app.innerHTML = `<div class="small"><a class="back" href="#/curso/${courseId}">${icon('chevron-left', 14)} ${esc(d.course.title)}</a></div>
     <h1>Foro del curso</h1>
-    <form id="new-thread" class="card" novalidate><div class="field"><label>Inicia una conversación</label>
-      <textarea name="body" placeholder="Comparte una duda, un recurso o tu avance…" required></textarea></div><button class="btn">Publicar</button></form>
+    <form id="new-thread" class="card" novalidate><div class="field"><label for="thread-body">Inicia una conversación</label>
+      <textarea id="thread-body" name="body" placeholder="Comparte una duda, un recurso o tu avance…" required></textarea></div><button class="btn">Publicar</button></form>
     <div class="stack" style="margin-top:20px">${threads.map((t) => `
       <div class="post"><div class="meta">${author(t)}</div><div class="post-body">${esc(t.body)}</div>
         <div class="replies">${t.replies.map((r) => `<div class="reply"><div class="meta">${author(r)}</div><div class="post-body">${esc(r.body)}</div></div>`).join('')}

@@ -79,6 +79,7 @@ export async function viewLearn(courseId, lessonId) {
     e.preventDefault();
     const answers = ld.questions.map((_, i) => { const c = qs(`input[name=q${i}]:checked`, quiz); return c ? Number(c.value) : null; });
     if (answers.some((a) => a === null)) { toast('Responde todas las preguntas', 'error'); return; }
+    const submittedAt = location.hash;
     try {
       const r = await api('POST', `/api/lessons/${L.id}/quiz`, { answers });
       r.results.forEach((res, i) => {
@@ -97,7 +98,8 @@ export async function viewLearn(courseId, lessonId) {
       qs('#quiz-submit').textContent = 'Reintentar';
       if (r.passed) {
         toast(r.progress.finished ? '¡Completaste todo el contenido!' : '¡Quiz aprobado!');
-        setTimeout(() => viewLearn(courseId, L.id), 1800);
+        // Si ya se pasó a otra pantalla, no se vuelve a pintar el quiz encima.
+        setTimeout(() => { if (location.hash === submittedAt) viewLearn(courseId, L.id); }, 1800);
       }
     } catch (err) { toast(err.message, 'error'); }
   };

@@ -5,6 +5,7 @@ import { CAT_ICON, DEFAULT_CAT_ICON, hours, progressBar } from '../core/format.j
 import { esc } from '../core/html.js';
 import { session } from '../core/session.js';
 import { icon } from '../core/icons.js';
+import { ratingLabel } from '../core/rating.js';
 
 export function courseCard(c) {
   return `<a class="course-card" href="#/curso/${c.id}">
@@ -15,6 +16,7 @@ export function courseCard(c) {
       <h3>${esc(c.title)}</h3>
       <div class="muted small">${esc(c.instructor_name)}</div>
       <div class="small">${esc(c.subtitle)}</div>
+      <div class="rating-line small ${c.rating_count ? '' : 'muted'}">${icon('star', 14)} ${esc(ratingLabel(c.rating_average, c.rating_count))}</div>
       ${c.enrolled ? `<div class="small" style="margin-top:6px">${progressBar(c.progress)}<span class="muted">${c.progress}% completado</span></div>` : ''}
       <div class="course-meta"><span>${icon('book', 13)} ${c.lessons_count} lecciones</span><span>${icon('clock', 13)} ${hours(c.total_minutes)}</span><span>${icon('users', 13)} ${c.students}</span><span>${esc(c.level)}</span>
         ${c.responsibilities_count ? `<span>${icon('target', 13)} ${c.responsibilities_count} responsabilidades</span>` : ''}</div>

@@ -56,7 +56,7 @@ tests/
 docs/                    ARQUITECTURA.md y enunciados de tareas
 ```
 
-Dominios: `auth`, `courses` (catálogo + CRUD + política de acceso), `progress` (interno, sin router), `learning` (inscripción, lecciones, quizzes), `content` (editor), `responsibilities`, `certificates`, `discussions`, `admin`.
+Dominios: `auth`, `courses` (catálogo + CRUD + política de acceso), `progress` (interno, sin router), `learning` (inscripción, lecciones, quizzes), `content` (editor), `responsibilities`, `certificates`, `discussions`, `reviews` (reseñas y calificaciones), `admin`.
 
 ## Arquitectura: reglas duras
 
@@ -141,6 +141,7 @@ Si un cambio de **regla de producto** contradice un test existente, el test docu
 - Las entregas tienen tres estados: `pending` → `approved` | `changes_requested`. Pedir cambios exige retroalimentación. Una entrega aprobada no se puede reenviar; una con cambios pedidos sí, y vuelve a `pending`.
 - El certificado se emite automáticamente (y una sola vez) cuando el contenido está terminado y **todas** las responsabilidades están aprobadas. Un curso sin responsabilidades certifica solo con el contenido.
 - No se puede cancelar la inscripción de un curso ya certificado.
+- Reseñas: una por estudiante y curso (rating entero 1..5, comentario ≤ 1000). Solo reseña quien está inscrito y terminó el 100 % del contenido; quien gestiona el curso no puede reseñarlo. El instructor del curso o un admin pueden moderar (borrar) reseñas. El promedio se redondea a 1 decimal (`null` sin reseñas) y nunca se expone el correo del autor.
 
 ## Seguridad
 

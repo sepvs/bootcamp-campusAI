@@ -34,6 +34,9 @@ import { ProgressService } from './domains/progress/service.js';
 import { ResponsibilityRepository } from './domains/responsibilities/repository.js';
 import { registerResponsibilityRoutes } from './domains/responsibilities/router.js';
 import { ResponsibilityService } from './domains/responsibilities/service.js';
+import { ReviewRepository } from './domains/reviews/repository.js';
+import { registerReviewRoutes } from './domains/reviews/router.js';
+import { ReviewService } from './domains/reviews/service.js';
 
 /**
  * @param {{db: import('node:sqlite').DatabaseSync, config: ReturnType<import('./config.js').loadConfig>, logger?: object}} deps
@@ -54,6 +57,7 @@ export function createApp({ db, config, logger = createLogger(config.logLevel) }
     contentService: new ContentService(new ContentRepository(db), courseService),
     responsibilityService: new ResponsibilityService(new ResponsibilityRepository(db), { courseService, progressService, certificateService }),
     discussionService: new DiscussionService(new DiscussionRepository(db), courseService),
+    reviewService: new ReviewService(new ReviewRepository(db), { courseService, progressService }),
     adminService: new AdminService(new AdminRepository(db)),
   };
 
@@ -66,6 +70,7 @@ export function createApp({ db, config, logger = createLogger(config.logLevel) }
   registerResponsibilityRoutes(router, services);
   registerCertificateRoutes(router, services);
   registerDiscussionRoutes(router, services);
+  registerReviewRoutes(router, services);
   registerAdminRoutes(router, services);
 
   const handle = createRequestHandler({

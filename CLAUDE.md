@@ -135,6 +135,7 @@ Si un cambio de **regla de producto** contradice un test existente, el test docu
 - Roles: `student`, `instructor` y `admin`. El admin puede todo lo del instructor sobre cualquier curso.
 - Un curso no publicado solo lo ven su instructor y los admins (para otros devuelve 404, no 403).
 - Para ver lecciones, foro o responsabilidades hay que estar inscrito o gestionar el curso.
+- **Progresión secuencial:** los módulos se desbloquean en orden. El módulo 1 siempre está abierto; el módulo N se abre cuando el estudiante completó todas las lecciones de los módulos anteriores (se evalúa con el estado actual del curso). Dentro de un módulo abierto, cualquier orden. Una lección bloqueada responde 403 "Completa el módulo anterior para desbloquear esta lección" en `GET /api/lessons/:id`, `/complete` y `/quiz`. Los gestores no tienen restricción. La regla vive en `learning` (`helpers.js#withModuleLocks`); el frontend solo usa `modules[].locked` de `GET /api/courses/:id`.
 - Un quiz se aprueba con puntaje **≥ `quizPassScore` (70 %)**. Aprobarlo completa la lección. Las lecturas y videos se completan con `POST /complete`.
 - Las respuestas correctas de un quiz (`correct_index`, `explanation`) solo se envían a quien gestiona el curso, o al estudiante **después** de que responde (en el resultado del intento).
 - El contenido está "terminado" cuando el estudiante completó el 100 % de las lecciones. En ese momento se fija `enrollments.completed_at` y se desbloquean las responsabilidades.

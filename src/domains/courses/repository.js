@@ -3,7 +3,9 @@ const LIST_SQL = `SELECT c.*, u.name AS instructor_name,
   (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS students,
   (SELECT COUNT(*) FROM lessons l JOIN modules m ON m.id = l.module_id WHERE m.course_id = c.id) AS lessons_count,
   (SELECT COALESCE(SUM(l.duration_min), 0) FROM lessons l JOIN modules m ON m.id = l.module_id WHERE m.course_id = c.id) AS total_minutes,
-  (SELECT COUNT(*) FROM responsibilities r WHERE r.course_id = c.id) AS responsibilities_count
+  (SELECT COUNT(*) FROM responsibilities r WHERE r.course_id = c.id) AS responsibilities_count,
+  (SELECT ROUND(AVG(rv.rating), 1) FROM reviews rv WHERE rv.course_id = c.id) AS rating_average,
+  (SELECT COUNT(*) FROM reviews rv WHERE rv.course_id = c.id) AS rating_count
   FROM courses c JOIN users u ON u.id = c.instructor_id`;
 
 export class CourseRepository {

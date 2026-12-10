@@ -35,14 +35,17 @@ export const reading = (title) => ({ title, type: 'reading', content: `Contenido
 export const quiz = (title, questions) => ({ title, type: 'quiz', questions });
 
 /** Curso publicado y propio de la prueba, creado por el instructor demo. */
-export async function createCourse(baseURL, { lessons, responsibilities = [] }) {
+export async function createCourse(baseURL, { lessons, modules, responsibilities = [] }) {
   const api = await apiAs(baseURL, DEMO_USERS.instructor);
   const title = `Curso ${unique()}`;
   const { id } = await apiPost(api, '/api/courses', { title, published: true });
-  const module = await apiPost(api, `/api/courses/${id}/modules`, { title: 'Módulo único' });
+  // Con `modules` (lista de listas de lecciones) se crea un módulo por cada una.
   const created = [];
-  for (const lesson of lessons) {
-    created.push({ ...lesson, ...(await apiPost(api, `/api/modules/${module.id}/lessons`, lesson)) });
+  for (const [i, group] of (modules || [lessons]).entries()) {
+    const module = await apiPost(api, `/api/courses/${id}/modules`, { title: `Módulo de prueba ${i + 1}` });
+    for (const lesson of group) {
+      created.push({ ...lesson, ...(await apiPost(api, `/api/modules/${module.id}/lessons`, lesson)) });
+    }
   }
   const resps = [];
   for (const responsibility of responsibilities) {

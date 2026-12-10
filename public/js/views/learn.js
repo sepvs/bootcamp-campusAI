@@ -5,7 +5,7 @@ import { TYPE_ICON, TYPE_LABEL, progressBar } from '../core/format.js';
 import { esc } from '../core/html.js';
 import { md, videoEmbed } from '../core/markdown.js';
 import { requireLogin } from '../core/session.js';
-import { firstPendingLesson } from './course.js';
+import { firstPendingLesson, isLessonLocked, nextLesson } from '../core/progression.js';
 import { icon } from '../core/icons.js';
 
 export async function viewLearn(courseId, lessonId) {
@@ -17,8 +17,16 @@ export async function viewLearn(courseId, lessonId) {
   const currentId = Number(lessonId) || firstPendingLesson(d.modules);
   const idx = flat.findIndex((l) => l.id === currentId);
   if (idx < 0) { location.hash = `#/aprender/${courseId}/${flat[0].id}`; return; }
-  const ld = await api('GET', `/api/lessons/${currentId}`);
+  let ld;
+  try { ld = await api('GET', `/api/lessons/${currentId}`); } catch (err) {
+    toast(err.message, 'error');
+    const target = firstPendingLesson(d.modules);
+    if (isLessonLocked(d.modules, currentId) && target !== currentId) location.hash = `#/aprender/${courseId}/${target}`;
+    else $app.innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+    return;
+  }
   const L = ld.lesson; const prev = flat[idx - 1]; const next = flat[idx + 1];
+  const nextLocked = !!nextLesson(d.modules, currentId)?.locked;
   const lessonBody = (L.content || '').replace(/^\s*#\s+(.+)\r?\n+/, (all, t) => (t.trim() === L.title.trim() ? '' : all));
   const p = d.progress || { percent: 0, finished: false };
 
@@ -46,7 +54,9 @@ export async function viewLearn(courseId, lessonId) {
     <aside class="outline">
       <div class="outline-head"><a href="#/curso/${courseId}" class="small back">${icon('chevron-left', 14)} ${esc(d.course.title)}</a>
         <div style="margin-top:8px">${progressBar(p.percent)}</div><div class="small muted">${p.percent}% completado</div></div>
-      ${d.modules.map((m, i) => `<h4>Módulo ${i + 1} · ${esc(m.title)}</h4>${m.lessons.map((l) => `
+      ${d.modules.map((m, i) => `<h4>${m.locked ? `${icon('lock', 14)} ` : ''}Módulo ${i + 1} · ${esc(m.title)}</h4>${m.lessons.map((l) => m.locked ? `
+        <span class="lesson-locked" aria-disabled="true"><span class="check plain">${icon('lock', 12)}</span>
+          <span style="flex:1">${esc(l.title)}</span><span class="small muted">${TYPE_ICON[l.type]}</span></span>` : `
         <a href="#/aprender/${courseId}/${l.id}" class="${l.id === currentId ? 'current' : ''}"><span class="check ${l.completed ? 'done' : ''}">${l.completed ? icon('check', 12) : ''}</span>
           <span style="flex:1">${esc(l.title)}</span><span class="small muted">${TYPE_ICON[l.type]}</span></a>`).join('')}`).join('')}
       ${d.responsibilities.length ? `<h4>Después de la ruta</h4><a href="#/curso/${courseId}/responsabilidades"><span class="check plain">${icon(p.finished ? 'unlock' : 'lock', 14)}</span><span style="flex:1">Responsabilidades post-ruta</span></a>` : ''}
@@ -62,16 +72,29 @@ export async function viewLearn(courseId, lessonId) {
         ${prev ? `<a class="btn ghost" href="#/aprender/${courseId}/${prev.id}">${icon('chevron-left')} Anterior</a>` : '<span></span>'}
         <div class="row">
           ${L.type !== 'quiz' && !ld.completed && d.enrolled ? `<button class="btn ok" id="complete">${icon('check')} Marcar como completada</button>` : ''}
-          ${next ? `<a class="btn" href="#/aprender/${courseId}/${next.id}">Siguiente ${icon('chevron-right')}</a>` : (d.responsibilities.length ? `<a class="btn" href="#/curso/${courseId}/responsabilidades">Ir a responsabilidades ${icon('chevron-right')}</a>` : '')}
+          ${next ? (nextLocked ? `<button class="btn" id="next-locked">Siguiente ${icon('lock')}</button>` : `<a class="btn" href="#/aprender/${courseId}/${next.id}">Siguiente ${icon('chevron-right')}</a>`) : (d.responsibilities.length ? `<a class="btn" href="#/curso/${courseId}/responsabilidades">Ir a responsabilidades ${icon('chevron-right')}</a>` : '')}
         </div>
       </div>
     </article></div>`;
 
+  const nl = qs('#next-locked');
+  if (nl) nl.onclick = () => toast('Completa el módulo anterior para desbloquear la siguiente lección', 'error');
+
+  // Decide con el temario fresco del servidor: al terminar un módulo, el siguiente se desbloquea.
+  const goNext = async (finished) => {
+    if (finished) { viewLearn(courseId, L.id); return; }
+    const fresh = await api('GET', `/api/courses/${courseId}`);
+    const n = nextLesson(fresh.modules, L.id);
+    if (n && !n.locked) location.hash = `#/aprender/${courseId}/${n.id}`; else viewLearn(courseId, L.id);
+  };
+
   const cb = qs('#complete');
   if (cb) cb.onclick = async () => {
-    const r = await api('POST', `/api/lessons/${L.id}/complete`);
-    toast(r.progress.finished ? '¡Completaste todo el contenido!' : 'Lección completada');
-    if (next && !r.progress.finished) location.hash = `#/aprender/${courseId}/${next.id}`; else viewLearn(courseId, L.id);
+    try {
+      const r = await api('POST', `/api/lessons/${L.id}/complete`);
+      toast(r.progress.finished ? '¡Completaste todo el contenido!' : 'Lección completada');
+      await goNext(r.progress.finished);
+    } catch (err) { toast(err.message, 'error'); }
   };
 
   const quiz = qs('#quiz');
@@ -97,7 +120,7 @@ export async function viewLearn(courseId, lessonId) {
       qs('#quiz-submit').textContent = 'Reintentar';
       if (r.passed) {
         toast(r.progress.finished ? '¡Completaste todo el contenido!' : '¡Quiz aprobado!');
-        setTimeout(() => viewLearn(courseId, L.id), 1800);
+        setTimeout(() => goNext(r.progress.finished).catch((e) => toast(e.message, 'error')), 1800);
       }
     } catch (err) { toast(err.message, 'error'); }
   };

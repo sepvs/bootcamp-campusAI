@@ -6,12 +6,9 @@ import { esc } from '../core/html.js';
 import { md } from '../core/markdown.js';
 import { session } from '../core/session.js';
 import { icon } from '../core/icons.js';
+import { firstPendingLesson } from '../core/progression.js';
 import { renderReviews } from './reviews.js';
 
-export function firstPendingLesson(modules) {
-  for (const m of modules) for (const l of m.lessons) if (!l.completed) return l.id;
-  return modules[0]?.lessons[0]?.id;
-}
 export async function viewCourse(id) {
   const d = await api('GET', `/api/courses/${id}`);
   const c = d.course;
@@ -39,10 +36,10 @@ export async function viewCourse(id) {
           <h2>Contenido del curso</h2>
           <div class="syllabus">${d.modules.map((m, i) => `
             <details class="module" ${i === 0 ? 'open' : ''}>
-              <summary><span class="badge gray">Módulo ${i + 1}</span>${esc(m.title)}<span class="spacer"></span>
+              <summary><span class="badge gray">Módulo ${i + 1}</span>${m.locked ? icon('lock', 14) : ''}${esc(m.title)}<span class="spacer"></span>
                 <span class="muted small">${m.lessons.filter((l) => l.completed).length}/${m.lessons.length}</span></summary>
               <ul>${m.lessons.map((l) => `<li><span class="check ${l.completed ? 'done' : ''}">${l.completed ? icon('check', 12) : ''}</span>
-                ${d.enrolled || d.canManage ? `<a href="#/aprender/${c.id}/${l.id}">${esc(l.title)}</a>` : esc(l.title)}
+                ${(d.enrolled || d.canManage) && !m.locked ? `<a href="#/aprender/${c.id}/${l.id}">${esc(l.title)}</a>` : esc(l.title)}
                 <span class="spacer"></span><span class="muted small">${TYPE_ICON[l.type]} ${TYPE_LABEL[l.type]} · ${l.duration_min} min</span></li>`).join('')}
               </ul></details>`).join('') || '<div class="empty">Este curso aún no tiene contenido.</div>'}
           </div>

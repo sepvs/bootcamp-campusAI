@@ -4,8 +4,9 @@
  * contenido, se marca la inscripción como completada y se intenta emitir
  * el certificado.
  */
-import { ConflictError, NotFoundError, ValidationError } from '../../core/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../core/errors.js';
 import * as v from '../../core/validation.js';
+import { withModuleLocks } from './helpers.js';
 
 /** Pregunta tal como la recibe el cliente. La respuesta correcta solo va a quien gestiona el curso. */
 const toQuestionDto = (q, withAnswer) => ({
@@ -35,12 +36,14 @@ export class LearningService {
   getCourseOverview(user, courseId) {
     const course = this.courses.getVisibleCourse(user, courseId);
     const enrolled = user ? this.progress.isEnrolled(user.id, course.id) : false;
+    const canManage = this.courses.canManage(user, course);
+    const outline = this.repo.outline(course.id, user?.id);
     return {
       course: this.courses.findWithStats(course.id),
-      modules: this.repo.outline(course.id, user?.id),
+      modules: enrolled && !canManage ? withModuleLocks(outline) : outline.map((m) => ({ ...m, locked: false })),
       responsibilities: this.repo.responsibilitySummaries(course.id),
       enrolled,
-      canManage: this.courses.canManage(user, course),
+      canManage,
       progress: enrolled ? this.progress.contentProgress(user.id, course.id) : null,
       responsibilityStats: enrolled ? this.progress.responsibilityStats(user.id, course.id) : null,
       certificate: enrolled ? this.certificates.find(user.id, course.id) : null,
@@ -75,6 +78,10 @@ export class LearningService {
     if (!lesson) throw new NotFoundError('Lección no encontrada');
     const course = this.courses.getCourse(lesson.course_id);
     this.courses.assertCanAccess(user, course);
+    if (!this.courses.canManage(user, course)) {
+      const module = withModuleLocks(this.repo.outline(course.id, user.id)).find((m) => m.id === lesson.module_id);
+      if (module?.locked) throw new ForbiddenError('Completa el módulo anterior para desbloquear esta lección');
+    }
     return { lesson, course };
   }
 

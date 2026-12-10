@@ -1,4 +1,5 @@
 // Punto de entrada del frontend: rutas (hash router) y arranque.
+import { api } from './core/api.js';
 import { $app, qs } from './core/dom.js';
 import { esc } from './core/html.js';
 import { refreshPending, renderNav, session } from './core/session.js';

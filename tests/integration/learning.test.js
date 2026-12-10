@@ -114,4 +114,38 @@ describe('learning', () => {
     assert.equal((await student.delete(`/api/courses/${courseId}/enroll`)).status, 200);
     assert.equal((await student.get('/api/my/courses')).body.length, 0);
   });
+
+  it('un quiz con exactamente el 70% se aprueba', async () => {
+    const questions = Array.from({ length: 10 }, () => question(0));
+    const { courseId, quizIds } = await createCourse(instructor, { lessons: 0, quizzes: [{ questions }] });
+    const student = await createUser(app);
+    await enroll(student, courseId);
+    const res = await student.post(`/api/lessons/${quizIds[0]}/quiz`, { answers: [0, 0, 0, 0, 0, 0, 0, 1, 1, 1] });
+    assert.equal(res.body.score, 70);
+    assert.equal(res.body.passed, true);
+  });
+
+  it('el estudiante no recibe las respuestas correctas antes de responder; quien gestiona el curso sí', async () => {
+    const { courseId, quizIds } = await createCourse(instructor, { lessons: 0, quizzes: [{ questions: [question(1)] }] });
+    const student = await createUser(app);
+    await enroll(student, courseId);
+    const [seen] = (await student.get(`/api/lessons/${quizIds[0]}`)).body.questions;
+    assert.equal(seen.options.length, 3);
+    assert.ok(!('correct_index' in seen));
+    assert.ok(!('explanation' in seen));
+    const [managed] = (await instructor.get(`/api/lessons/${quizIds[0]}`)).body.questions;
+    assert.equal(managed.correct_index, 1);
+  });
+
+  it('al volver a inscribirse con todo el contenido hecho se recupera el certificado', async () => {
+    const { courseId, lessonIds } = await createCourse(instructor, { lessons: 2 });
+    const student = await createUser(app);
+    await enroll(student, courseId);
+    await student.post(`/api/lessons/${lessonIds[0]}/complete`);
+    await student.delete(`/api/courses/${courseId}/enroll`);
+    // La lección pendiente desaparece mientras el estudiante no está inscrito.
+    await instructor.delete(`/api/lessons/${lessonIds[1]}`);
+    await enroll(student, courseId);
+    assert.ok((await student.get(`/api/courses/${courseId}`)).body.certificate?.code);
+  });
 });

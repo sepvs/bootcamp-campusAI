@@ -1,6 +1,6 @@
 // Vista: viewTeach
 import { api } from '../core/api.js';
-import { $app, modal, qs, toast } from '../core/dom.js';
+import { $app, formData, modal, qs, toast } from '../core/dom.js';
 import { esc } from '../core/html.js';
 import { requireLogin, session } from '../core/session.js';
 

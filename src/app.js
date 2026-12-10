@@ -51,7 +51,7 @@ export function createApp({ db, config, logger = createLogger(config.logLevel) }
     learningService: new LearningService(new LearningRepository(db), {
       courseService, progressService, certificateService, passScore: config.quizPassScore,
     }),
-    contentService: new ContentService(new ContentRepository(db), courseService),
+    contentService: new ContentService(new ContentRepository(db), { courseService, certificateService }),
     responsibilityService: new ResponsibilityService(new ResponsibilityRepository(db), { courseService, progressService, certificateService }),
     discussionService: new DiscussionService(new DiscussionRepository(db), courseService),
     adminService: new AdminService(new AdminRepository(db)),

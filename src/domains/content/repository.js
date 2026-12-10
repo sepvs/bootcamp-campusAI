@@ -67,6 +67,14 @@ export class ContentRepository {
     this.db.prepare('DELETE FROM lessons WHERE id = ?').run(id);
   }
 
+  /** Fija completed_at a las inscripciones que ya no tienen lecciones pendientes. */
+  markFinishedEnrollments(courseId) {
+    const lessons = 'SELECT l.id FROM lessons l JOIN modules m ON m.id = l.module_id WHERE m.course_id = enrollments.course_id';
+    this.db.prepare(`UPDATE enrollments SET completed_at = datetime('now')
+      WHERE course_id = ? AND completed_at IS NULL AND EXISTS (${lessons})
+        AND NOT EXISTS (${lessons} AND l.id NOT IN (SELECT lesson_id FROM lesson_progress WHERE user_id = enrollments.user_id))`).run(courseId);
+  }
+
   #replaceQuestions(lessonId, questions) {
     this.db.prepare('DELETE FROM quiz_questions WHERE lesson_id = ?').run(lessonId);
     const insert = this.db.prepare(`INSERT INTO quiz_questions (lesson_id, question, options, correct_index, explanation, position)

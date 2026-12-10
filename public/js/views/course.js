@@ -7,6 +7,7 @@ import { md } from '../core/markdown.js';
 import { session } from '../core/session.js';
 import { icon } from '../core/icons.js';
 import { firstPendingLesson } from '../core/progression.js';
+import { renderReviews } from './reviews.js';
 
 export async function viewCourse(id) {
   const d = await api('GET', `/api/courses/${id}`);
@@ -50,6 +51,7 @@ export async function viewCourse(id) {
           <ol class="resp-preview" style="padding-left:0;list-style:none">${d.responsibilities.map((r, i) => `
             <li><span class="resp-num">${i + 1}</span><div><b>${esc(r.title)}</b><div class="small muted">${esc(r.deliverable)}</div></div></li>`).join('')}</ol>
         </div>` : ''}
+        <div class="card" id="reviews"></div>
       </div>
       <aside class="card sticky stack">
         ${d.enrolled ? `<div><div class="row"><b>Tu progreso</b><span class="spacer"></span><b>${d.progress.percent}%</b></div>${progressBar(d.progress.percent)}
@@ -66,6 +68,7 @@ export async function viewCourse(id) {
         ${d.enrolled && !d.certificate ? '<button class="linkish small" id="unenroll" style="color:var(--muted)">Cancelar inscripción</button>' : ''}
       </aside>
     </div>`;
+  renderReviews(qs('#reviews'), c, d).catch((err) => toast(err.message, 'error'));
   const en = qs('#enroll');
   if (en) en.onclick = async () => {
     await api('POST', `/api/courses/${c.id}/enroll`); toast('¡Inscripción exitosa!');

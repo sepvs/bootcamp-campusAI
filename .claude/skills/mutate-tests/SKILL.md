@@ -7,6 +7,8 @@ description: Pruebas de mutación para validar que las pruebas del proyecto dete
 
 Una prueba que pasa no demuestra nada si también pasaría con el código roto. Esta skill verifica que cada prueba **falla cuando el comportamiento que protege se rompe**. Para eso se introducen mutaciones (cambios pequeños y deliberados en el código de la aplicación), se ejecutan las pruebas y se comprueba que alguna falla.
 
+El frontend no tiene herramientas para probar el DOM, así que en `public/js/` solo se mutan los módulos que alguna prueba importa. Las vistas sin cobertura se mencionan en el reporte y no se agregan librerías para cubrirlas.
+
 ## Cuándo se usa
 
 - **Solo cuando el usuario la pida.** Consume mucho tiempo y muchos tokens, por eso no es parte del flujo normal.
@@ -17,11 +19,11 @@ Una prueba que pasa no demuestra nada si también pasaría con el código roto. 
 
 Leer cada prueba nueva o modificada y anotar:
 
-- qué comportamiento protege (por ejemplo, "a las 12:00 el saludo pasa a Buenas tardes");
-- si tiene aserciones concretas sobre el resultado visible para la persona usuaria (texto, rol, atributo, estado guardado);
+- qué comportamiento protege (por ejemplo, "un quiz se aprueba con 70 % o más");
+- si tiene aserciones concretas sobre el resultado observable (código HTTP, cuerpo de la respuesta, texto generado, estado guardado);
 - debilidades comunes:
-  - aserciones demasiado generales (solo `toBeInTheDocument` cuando importa el texto exacto);
-  - pruebas que dependen de detalles internos (clases CSS, estado interno) en vez de lo que ve la persona;
+  - aserciones demasiado generales (solo `assert.ok` o el código 200 cuando importa el valor exacto);
+  - pruebas que dependen de detalles internos (consultas SQL, estado interno) en vez de lo que recibe quien usa la API o el módulo;
   - pruebas sin aserción o con aserciones que siempre se cumplen;
   - dependencia de la hora real, del orden de ejecución o de esperas fijas (posibles pruebas intermitentes).
 
@@ -32,29 +34,29 @@ Leer cada prueba nueva o modificada y anotar:
 
 ### 3. Diseñar las mutaciones
 
-Por cada comportamiento protegido, al menos una mutación en el **código de la aplicación** (nunca en las pruebas). Tipos útiles:
+Por cada comportamiento protegido, al menos una mutación en el **código de la aplicación** (`src/` y `public/js/`, nunca en las pruebas ni en las migraciones). Tipos útiles:
 
 | Tipo | Ejemplo |
 |------|---------|
-| Límite de condición | `hour >= 12` pasa a `hour > 12` |
-| Condición invertida | `if (name)` pasa a `if (!name)` |
-| Constante o texto | `'Buenas tardes'` pasa a `'Buenas noches'` |
-| Llamada eliminada | quitar `setProfile(...)` o `onSave(name)` |
+| Límite de condición | `score >= passScore` pasa a `score > passScore` |
+| Condición invertida | `if (!user)` pasa a `if (user)` |
+| Constante o texto | `quizPassScore: 70` pasa a `60`, o cambiar el estado `pending` |
+| Llamada eliminada | quitar la emisión del certificado o `assertCanManage(...)` |
 | Rama intercambiada | devolver el valor del `else` en el `if` |
-| Dato alterado | quitar `.trim()`, cambiar la clave de localStorage |
-| Ruta alterada | cambiar un `id` de ruta o el `fallback` |
-| Accesibilidad | quitar `aria-current`, `htmlFor` o el foco al cambiar de ventana |
-| Efecto o temporizador | quitar el intervalo que actualiza la hora |
+| Dato alterado | quitar `.trim()`, o enviar `correct_index` a un estudiante |
+| Permiso o error | cambiar `requireRole` por `requireUser`, o `NotFoundError` por `ForbiddenError` |
+| Consulta | quitar una condición del `WHERE` en un `repository.js` |
+| Escape | quitar el escape de HTML en `public/js/core/markdown.js` |
 
-Una mutación que rompe la compilación o la importación **no cuenta**: la prueba debe fallar por una aserción sobre el comportamiento, no por un error de sintaxis.
+Una mutación que rompe la sintaxis o la importación **no cuenta**: la prueba debe fallar por una aserción sobre el comportamiento, no por un error de sintaxis.
 
 ### 4. Aplicar las mutaciones una por una
 
 Para cada mutación:
 
-1. Guardar una copia del archivo original en el scratchpad o en una carpeta temporal fuera de `src/`.
+1. Guardar una copia del archivo original en el scratchpad o en una carpeta temporal fuera del proyecto.
 2. Aplicar **una sola** mutación.
-3. Ejecutar las pruebas (`npm test`).
+3. Ejecutar las pruebas (`npm test`). Si solo fallan las de arquitectura, la mutación no cuenta como eliminada.
 4. Registrar el resultado:
    - **Eliminada:** al menos una prueba falló por una aserción relacionada con el comportamiento mutado.
    - **Sobrevivió:** todas las pruebas pasaron.
